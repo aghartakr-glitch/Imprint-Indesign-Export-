@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "server": "node --env-file=.env server/index.mjs"
+    "server": "node --env-file=.env server/index.mjs",
+    "test:idml": "node --test \"test/idml/*.test.mjs\"",
+    "export:idml-sample": "node scripts/export-idml-sample.mjs out/sample.idml"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.113.0",
