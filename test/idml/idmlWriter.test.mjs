@@ -19,6 +19,7 @@ const EXPECTED_FILES = [
   'MasterSpreads/MasterSpread_ub1.xml',
   'Spreads/Spread_ud1.xml',
   'Stories/Story_u1.xml',
+  'Stories/Story_upn.xml',
 ]
 
 test('package contains every required IDML part, mimetype first', () => {

@@ -10,6 +10,7 @@ import { applyNoteMarker, readNoteMarker } from "./styNoteMarker.js";
 import { ensureFootskip } from "./styGeometry.js";
 import { planMargins } from "./nlMargin.js";
 import { applyParIndentToTex } from "./styIndent.js";
+import { latexToModel, modelToIdml } from "./export/idml/index.js";
 import { planCollapse } from "./nlMisc.js";
 import { applyDropCap, readDropCap, planDropCap } from "./styDropCap.js";
 import { applyNoteLight, isNoteLight } from "./styWeight.js";
@@ -1060,6 +1061,23 @@ function downloadToBookFolder(content, mimeType, bookTitle, runId, filename) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// InDesign(.idml) 내보내기: main.tex + imprint-style.sty → 문서 모델 → IDML 패키지(zip).
+// 변환하지 못한 부분의 목록을 돌려줍니다. 변환 실패(예: \begin{document} 없음)는 예외로 던집니다.
+function downloadIdmlToBookFolder(latexSrc, styleSrc, bookTitle, runId) {
+  const { model, warnings } = latexToModel(latexSrc, styleSrc);
+  const bytes = modelToIdml(model);
+  const blob = new Blob([bytes], { type: 'application/vnd.adobe.indesign-idml-package' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${sessionFolderPath(bookTitle, runId)}/book.idml`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return warnings;
 }
 
 // 피드백 적용마다 system_rules를 책 제목별 폴더에 자동 백업 (포트/localStorage 손실 대비)
@@ -9862,6 +9880,23 @@ ${intent === 'question' ? '(질문 모드: 참고용, 수정 금지)\n' : ''}${c
                             background:T.surface, color:T.ink, cursor:"pointer",
                             transition:"all 150ms" }}>
                           ⬇ 다운로드
+                        </button>
+                        <button title="main.tex와 imprint-style.sty를 InDesign 패키지(.idml)로 변환해 저장합니다"
+                          onClick={() => {
+                            try {
+                              const warnings = downloadIdmlToBookFolder(latex, styCode, fields.제목, currentRunId);
+                              if (warnings.length) {
+                                alert(`InDesign(.idml)으로 저장했습니다.\n\n변환하지 못한 부분:\n- ${warnings.join('\n- ')}`);
+                              }
+                            } catch (e) {
+                              alert(`InDesign 내보내기 실패: ${e.message}`);
+                            }
+                          }}
+                          style={{ padding:"8px 16px", fontSize:12, fontWeight:600,
+                            border:`1px solid ${T.border}`, borderRadius:10, whiteSpace:"nowrap",
+                            background:T.surface, color:T.ink, cursor:"pointer",
+                            transition:"all 150ms" }}>
+                          ⬇ InDesign(.idml)
                         </button>
                         <button onClick={copy}
                           style={{ padding:"8px 16px", fontSize:12, fontWeight:600,

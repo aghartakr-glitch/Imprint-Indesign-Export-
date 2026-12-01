@@ -99,3 +99,34 @@ npm run export:idml-sample        # out/sample.idml 생성
 - 본문이 양쪽 정렬(FullyJustified)이라 짧은 줄의 어절 간격이 넓게 벌어짐. 샘플 값 문제인지 정렬 설정 문제인지 보려면 왼쪽 정렬 비교가 필요함.
 - 본문 프레임 아래쪽에 작은 점선 사각형이 보임. 정체를 아직 확인하지 않음. 생성 코드는 프레임을 하나만 만듦.
 - 글꼴 이름(Pretendard 설치 여부)과 InDesign 버전은 아직 기록하지 않음.
+
+## Imprint 화면에서 내보내기 (현재 구현)
+
+앱의 main.tex 패널에 **⬇ InDesign(.idml)** 버튼이 있습니다. 현재 `main.tex`와 `imprint-style.sty`를 읽어 `book.idml`을 저장합니다. 변환은 브라우저에서 바로 하므로 컴파일 서버는 필요하지 않습니다.
+
+명령줄에서도 같은 변환을 할 수 있습니다.
+
+```
+node scripts/export-imprint-idml.mjs <main.tex> <imprint-style.sty> out/result.idml
+```
+
+### 변환하는 것
+- 판형, 여백(inside/outside), 단 수와 단 간격 (`\geometry`, `\columnsep`, `multicols*`)
+- 제목 `\hone`, `\htwo`, `\hthree`, 본문 `\bodyf`, 각주 `\notef`의 크기와 행간, 굵기
+- `\begin{center}` 가운데 정렬 (제목 가운데 스타일로 바뀜)
+- 각주: 본문에는 위첨자 번호, 뒤에 번호 붙은 각주 문단 (**네이티브 InDesign 각주가 아님**)
+- `\textbf`, `\textit`, `\emph`, `\textsuperscript`, `\%` 같은 이스케이프
+- `\renewcommand{\imprintrunninghead}`: 마스터 페이지의 러닝헤드(고정 문구)
+- 마스터 페이지의 쪽번호(InDesign 자동 쪽번호 마커)
+- 본문 길이에 따른 쪽 수 **추정** (정확한 조판은 InDesign에서 다시 확인)
+
+### 변환하지 못하는 것 (경고로 표시됨)
+- `\begin{paracol}`의 두 단 구조와 주석 단: 내용은 한 흐름으로 옮김
+- `\ImpFN` 각주 구조
+- 이미지, 표, `figure`/`table` 환경: 건너뜀
+- 수식: 원문 글자로 둠
+- 짝쪽/홀쪽 다른 머리말, 짝수 쪽 쪽번호 위치
+
+### 확인하지 않은 것
+- 이 기능으로 만든 IDML을 InDesign에서 여는 것은 `out/imprint-sample.idml`(Imprint 산출물 기반) 기준으로 **아직 확인하지 않았습니다.** 샘플 모델(`sampleModel.js`)만 InDesign에서 열어 봤습니다.
+- 쪽번호 마커(`<?ACE 18?>`), 글자 위치 속성(`Position="Superscript"`), 들여쓰기 속성(`LeftIndent`)은 InDesign 내보내기 예시를 바탕으로 했지만 확인되지 않았습니다.

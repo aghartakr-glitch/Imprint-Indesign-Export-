@@ -17,6 +17,9 @@ const JUSTIFICATIONS = Object.freeze([
   'left', 'center', 'right', 'justify',
 ])
 
+// 글자 위치(첨자). 각주 번호 등에 씁니다.
+const POSITIONS = Object.freeze(['superscript'])
+
 // 내장 견본. 모델의 colors에 같은 이름이 있으면 모델 값이 우선합니다. CMYK 0~100.
 export const BUILTIN_COLORS = Object.freeze({
   Black: [0, 0, 0, 100],
@@ -65,6 +68,8 @@ function validatePage(page, errors) {
     }
   }
 
+  pushIf(errors, page.pageCount === undefined || (Number.isInteger(page.pageCount) && page.pageCount >= 1), 'page.pageCount: 1 이상의 정수여야 합니다')
+  pushIf(errors, page.runningHead === undefined || typeof page.runningHead === 'string', 'page.runningHead: 문자열이어야 합니다')
   const c = page.columns
   if (!c || typeof c !== 'object') {
     errors.push('page.columns: 객체가 필요합니다')
@@ -99,6 +104,8 @@ function validateParagraphStyle(name, style, colorNames, errors) {
     `${p}.justification: ${JUSTIFICATIONS.join(' | ')} 중 하나여야 합니다`,
   )
   pushIf(errors, style.color === undefined || colorNames.has(style.color), `${p}.color: 정의되지 않은 색 "${style.color}"`)
+  pushIf(errors, style.leftIndentPt === undefined || isNonNegative(style.leftIndentPt), `${p}.leftIndentPt: 0 이상이어야 합니다`)
+  pushIf(errors, style.rightIndentPt === undefined || isNonNegative(style.rightIndentPt), `${p}.rightIndentPt: 0 이상이어야 합니다`)
 }
 
 function validateStyles(model, errors) {
@@ -195,6 +202,7 @@ function validateCharacterStyles(model, errors) {
     pushIf(errors, style.fontStyle === undefined || typeof style.fontStyle === 'string', `${p}.fontStyle: 문자열이어야 합니다`)
     pushIf(errors, style.sizePt === undefined || isPositive(style.sizePt), `${p}.sizePt: 양수여야 합니다`)
     pushIf(errors, style.color === undefined || colorNames.has(style.color), `${p}.color: 정의되지 않은 색 "${style.color}"`)
+    pushIf(errors, style.position === undefined || POSITIONS.includes(style.position), `${p}.position: ${POSITIONS.join(' | ')} 중 하나여야 합니다`)
   }
 }
 

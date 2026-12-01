@@ -11,3 +11,4 @@ export {
 export { modelToIdml, modelToIdmlParts, DOM_VERSION } from './idmlWriter.js'
 export { buildStoredZip, crc32 } from './zip.js'
 export { sampleModel } from './sampleModel.js'
+export { latexToModel, parseStyle } from './latexToModel.js'
